@@ -24,6 +24,10 @@ Der Status stammt aus der **Beschäftigungsart** im aktuellen Schuljahresabschni
 
 Ein Zahlendreher oder eine falsche Ziffer in der LBV-Personalnummer. Vergleiche die Nummer mit dem Schreiben oder der Gehaltsmitteilung des LBV. → [Mehrarbeit verstehen](mehrarbeit-verstehen.md#die-lbv-personalnummer)
 
+### Die Anmeldung scheitert, weil das Schema falsch ist.
+
+Ist der Server erreichbar, wählst du das Schema in der **Auswahlliste** unter „Schema“. Fehlt dein Schema dort, wähle **Andere (manuell eingeben) …** und tippe den Namen genau so ein, wie ihn deine Schul-IT nennt. Deaktivierte Schemata werden nicht angezeigt. Ohne erreichbaren Server gibt es nur das Textfeld. → [Verbindung](verbindung.md#schema-auswählen)
+
 ### Warum wird aus 2,5 Stunden eine 2?
 
 In **Abschnitt A** des Formulars stehen ganze Stunden. Das Programm rundet wie das bisherige MA2: bei genau `,5` auf die nächste gerade Zahl (`2,5` → 2, `3,5` → 4). Trage in Abschnitt A am besten ganze Stunden ein. → [Stunden](mehrarbeit-verstehen.md#stunden)

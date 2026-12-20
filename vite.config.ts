@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 import http from 'node:http'
 import https from 'node:https'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 
 function removeModuleType(): Plugin {
   return {
@@ -53,8 +54,65 @@ function dynamicProxy(): Plugin {
   }
 }
 
+/** Liest /config/db/schemata des SVWS-Servers serverseitig (kein CORS, selbstsignierte Zertifikate erlaubt). */
+function schemaListProxy(): Plugin {
+  const sendJson = (res: ServerResponse, status: number, payload: unknown) => {
+    res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify(payload))
+  }
+  const readBody = (req: IncomingMessage) => new Promise<string>((resolve, reject) => {
+    const chunks: Buffer[] = []
+    req.on('data', (c: Buffer) => chunks.push(c))
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
+    req.on('error', reject)
+  })
+
+  return {
+    name: 'svws-schema-proxy',
+    configureServer(server) {
+      server.middlewares.use('/api/svws/schemas', async (req, res) => {
+        if (req.method !== 'POST') return sendJson(res, 405, { error: 'Nur POST wird unterstützt.' })
+
+        let baseUrl: URL
+        let trustSelfSigned: boolean
+        try {
+          const body = JSON.parse(await readBody(req)) as { baseUrl?: unknown, trustSelfSigned?: unknown }
+          if (typeof body.baseUrl !== 'string' || typeof body.trustSelfSigned !== 'boolean') throw new Error('Parameter')
+          baseUrl = new URL(body.baseUrl.trim().replace(/\/+$/, ''))
+          if (baseUrl.protocol !== 'http:' && baseUrl.protocol !== 'https:') throw new Error('Protokoll')
+          trustSelfSigned = body.trustSelfSigned
+        } catch {
+          return sendJson(res, 400, { error: 'Ungültige Parameter.' })
+        }
+
+        const isHttps = baseUrl.protocol === 'https:'
+        const target = new URL(`${baseUrl.pathname.replace(/\/+$/, '')}/config/db/schemata`, baseUrl)
+        const upstream = (isHttps ? https : http).request(target, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          timeout: 5000,
+          rejectUnauthorized: isHttps ? !trustSelfSigned : undefined,
+        }, (response) => {
+          const chunks: Buffer[] = []
+          response.on('data', (c: Buffer) => chunks.push(c))
+          response.on('end', () => {
+            const status = response.statusCode ?? 502
+            res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' })
+            res.end(status >= 200 && status < 300 ? Buffer.concat(chunks) : JSON.stringify({ error: `Status ${status}` }))
+          })
+        })
+        upstream.on('timeout', () => upstream.destroy(new Error('Zeitüberschreitung')))
+        upstream.on('error', error => {
+          if (!res.headersSent) sendJson(res, 502, { error: error.message })
+        })
+        upstream.end()
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), removeModuleType(), dynamicProxy()],
+  plugins: [vue(), removeModuleType(), dynamicProxy(), schemaListProxy()],
   base: './',
   resolve: {
     alias: {

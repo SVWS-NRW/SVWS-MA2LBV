@@ -18,11 +18,27 @@
         </div>
         <div class="field">
           <label for="schema">Schema</label>
+          <div v-if="schemata.length > 0" class="select-wrap">
+            <select
+              id="schema"
+              class="p-inputtext schema-select"
+              :value="schemaAuswahl"
+              :disabled="loading"
+              @change="onSchemaAuswahl(($event.target as HTMLSelectElement).value)"
+            >
+              <option value="" disabled>Datenbank wählen …</option>
+              <option v-for="name in schemata" :key="name" :value="name">{{ name }}</option>
+              <option :value="ANDERE">Andere (manuell eingeben) …</option>
+            </select>
+            <i class="pi pi-chevron-down select-icon" aria-hidden="true" />
+          </div>
           <InputText
-            id="schema"
+            v-if="schemata.length === 0 || manualMode"
+            id="schema-manuell"
             v-model="form.schema"
             placeholder="schulname"
             :disabled="loading"
+            :aria-label="schemata.length > 0 ? 'Schema manuell eingeben' : undefined"
           />
         </div>
         <div class="field">
@@ -68,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { version } from '../../package.json'
 import { useRouter } from 'vue-router'
 import InputText from 'primevue/inputtext'
@@ -79,17 +95,88 @@ import { useAuthStore } from '@/stores/auth'
 import { useServerSyncStore } from '@/stores/serverSync'
 import LegalFooter from '@/components/LegalFooter.vue'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import { fetchSchemaList } from '@/utils/schemaList'
 
 const router = useRouter()
 const auth = useAuthStore()
 const sync = useServerSyncStore()
 
+const VERBINDUNG_KEY = 'svws-ma2lbv-verbindung'
+const ANDERE = '__andere__'
+// Selbstsignierte Zertifikate: Electron und Dev-Proxy akzeptieren sie ohnehin, daher keine eigene Option
+const TRUST_SELF_SIGNED = true
+
+/** Zuletzt erfolgreich verwendete Verbindung (nur URL und Schema, nie Zugangsdaten) */
+function ladeVerbindung(): { baseUrl: string, schema: string } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(VERBINDUNG_KEY) ?? '{}') as { baseUrl?: unknown, schema?: unknown }
+    return {
+      baseUrl: typeof raw.baseUrl === 'string' ? raw.baseUrl : '',
+      schema: typeof raw.schema === 'string' ? raw.schema : '',
+    }
+  } catch {
+    return { baseUrl: '', schema: '' }
+  }
+}
+
+function speichereVerbindung(baseUrl: string, schema: string) {
+  try {
+    localStorage.setItem(VERBINDUNG_KEY, JSON.stringify({ baseUrl, schema }))
+  } catch { /* nicht verfügbar */ }
+}
+
+// Vorrang: .env (nur Dev), dann gespeicherter Wert
+const gespeichert = ladeVerbindung()
 const form = ref({
-  baseUrl: import.meta.env.DEV ? (import.meta.env.VITE_SVWS_URL ?? '') : '',
-  schema: import.meta.env.DEV ? (import.meta.env.VITE_SVWS_SCHEMA ?? '') : '',
+  baseUrl: (import.meta.env.DEV ? import.meta.env.VITE_SVWS_URL : '') || gespeichert.baseUrl,
+  schema: (import.meta.env.DEV ? import.meta.env.VITE_SVWS_SCHEMA : '') || gespeichert.schema,
   username: import.meta.env.DEV ? (import.meta.env.VITE_SVWS_USERNAME ?? '') : '',
   password: import.meta.env.DEV ? (import.meta.env.VITE_SVWS_PASSWORD ?? '') : '',
 })
+
+const schemata = ref<string[]>([])
+const manualMode = ref(false)
+const schemaAuswahl = computed(() => {
+  if (manualMode.value) return ANDERE
+  return schemata.value.includes(form.value.schema) ? form.value.schema : ''
+})
+
+function onSchemaAuswahl(wert: string) {
+  if (wert === ANDERE) {
+    manualMode.value = true
+    form.value.schema = ''
+  } else {
+    manualMode.value = false
+    form.value.schema = wert
+  }
+}
+
+let debounceTimer: ReturnType<typeof setTimeout> | undefined
+let abortController: AbortController | undefined
+
+function ladeAbbrechen() {
+  clearTimeout(debounceTimer)
+  abortController?.abort()
+  abortController = undefined
+}
+
+watch(() => form.value.baseUrl, (url) => {
+  ladeAbbrechen()
+  schemata.value = []
+  manualMode.value = false
+  if (!url.trim()) return
+  debounceTimer = setTimeout(async () => {
+    const controller = new AbortController()
+    abortController = controller
+    const liste = await fetchSchemaList(url, TRUST_SELF_SIGNED, controller.signal)
+    if (controller.signal.aborted) return
+    schemata.value = liste
+    // Vorbelegter Wert fehlt in der Liste: "Andere …" wählen, Wert bleibt im Textfeld
+    if (liste.length > 0 && form.value.schema && !liste.includes(form.value.schema)) manualMode.value = true
+  }, 600)
+}, { immediate: true })
+
+onBeforeUnmount(ladeAbbrechen)
 
 const loading = ref(false)
 const fehler = ref('')
@@ -104,6 +191,7 @@ async function handleConnect() {
   loading.value = true
   try {
     await auth.connect(form.value)
+    speichereVerbindung(form.value.baseUrl, form.value.schema)
     // Einstellungen und Abrechnungsdaten vom SVWS-Server laden; Fehler zeigt die Statusanzeige, die Arbeit bleibt lokal möglich
     await sync.start()
     router.push({ name: 'dashboard' })
@@ -178,6 +266,27 @@ h1 {
 
 .offline-btn {
   margin-top: 0.5rem;
+}
+
+.select-wrap {
+  position: relative;
+}
+
+.schema-select {
+  width: 100%;
+  appearance: none;
+  padding-right: 2.25rem;
+  cursor: pointer;
+}
+
+.select-icon {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.8rem;
+  pointer-events: none;
+  opacity: 0.7;
 }
 
 .field :deep(input),

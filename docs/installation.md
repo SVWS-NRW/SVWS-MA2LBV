@@ -55,7 +55,7 @@ Die Web-Version ist auch Teil des Pakets **SVWS-Tools** und erscheint dort als K
 
 ## Voraussetzungen
 
-- Zugang zum **SVWS-Server** der Schule (Server-Adresse, Schema, Benutzername, Passwort). Ohne Verbindung sind die Eingabe von Hand, das Einlesen von Abrechnungsdateien und die PDF-Erzeugung weiterhin möglich.
+- Zugang zum **SVWS-Server** der Schule (Server-Adresse, Schema, Benutzername, Passwort). Das Schema wählst du aus einer Liste, sobald der Server erreichbar ist. Ohne Verbindung sind die Eingabe von Hand, das Einlesen von Abrechnungsdateien und die PDF-Erzeugung weiterhin möglich.
 - Für die Übernahme von Lehrkräften aus dem SVWS braucht der Benutzer das Recht, Lehrerdaten anzusehen.
 - Im SVWS sollten **LBV-Personalnummer** und **Vergütungsschlüssel** der Lehrkräfte gepflegt sein. → [Hilfe und Fragen](hilfe.md)
 

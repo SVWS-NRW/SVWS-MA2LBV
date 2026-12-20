@@ -13,7 +13,7 @@ Architektur, Oberfläche und Analyse des Delphi-Codes stehen in den ADRs unter [
 
 ## Projektstatus
 
-Umgesetzt: Verbindung, Dashboard, Mehrarbeitstabelle, Regeln (`src/rules/`), CSV-Import, Lehrkräfte aus SVWS, Einstellungen und PDF-Export (Speichern als PDF/ZIP, Sammel-PDF zum Drucken). Außerdem: verschlüsselte Arbeitsdatei (`.ma2lbv`) sichern und öffnen. Mit SVWS-Verbindung werden Einstellungen und Abrechnungsdaten automatisch auf dem Server gespeichert und beim Anmelden geladen.
+Umgesetzt: Verbindung (Schema-Auswahlliste, zuletzt verwendete URL/Schema werden vorbelegt), Dashboard, Mehrarbeitstabelle, Regeln (`src/rules/`), CSV-Import, Lehrkräfte aus SVWS, Einstellungen und PDF-Export (Speichern als PDF/ZIP, Sammel-PDF zum Drucken). Außerdem: verschlüsselte Arbeitsdatei (`.ma2lbv`) sichern und öffnen. Mit SVWS-Verbindung werden Einstellungen und Abrechnungsdaten automatisch auf dem Server gespeichert und beim Anmelden geladen.
 
 ## Tech-Stack
 

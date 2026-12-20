@@ -13,6 +13,7 @@ Benutzername und Passwort werden ausschließlich im Arbeitsspeicher gehalten.
 
 - Es werden **keine** Zugangsdaten in `localStorage`, `sessionStorage`, Cookies oder Dateien gespeichert.
 - Nach dem Beenden der App oder einem Seiten-Reload sind alle Zugangsdaten gelöscht.
+- Die Anmeldeseite merkt sich lediglich die zuletzt erfolgreich verwendete **Server-URL und das Schema** (Abschnitt 5).
 
 ## 3. Mehrarbeitsdaten von Lehrkräften
 
@@ -35,5 +36,7 @@ Wenn du dich mit dem SVWS-Server deiner Schule verbindest, werden deine Einstell
 ## 5. Einstellungen im Browser
 
 - Die Theme-Einstellung (Hell/Dunkel) wird im `localStorage` deines Browsers gespeichert.
+- Nach erfolgreicher Anmeldung werden die **Server-URL und das Schema** (ohne Benutzername und Passwort) im `localStorage` gespeichert und beim nächsten Start auf der Anmeldeseite vorbelegt.
+- Zum Füllen der Schema-Auswahlliste fragt das Programm, sobald du eine Server-URL einträgst, ohne Anmeldung die Schema-Liste des SVWS-Servers ab (nur an diesen Server).
 - Die Formulardaten der Schule (Dienststelle, Aktenzeichen, Bearbeiter, Schulnummer …) werden **nur ohne Verbindung zum SVWS-Server** im `localStorage` abgelegt. Mit Verbindung liegen sie ausschließlich auf dem Server. Beim Anmelden am Server wird eine lokale Kopie gelöscht.
 - Kein Tracking, keine Cookies, keine Drittserver.

@@ -15,11 +15,20 @@ Die vier Angaben erhältst du von deiner Schulverwaltung oder deiner Schul-IT.
 | Feld | Bedeutung | Beispiel |
 |---|---|---|
 | **Server-URL** | Adresse des SVWS-Servers mit Protokoll und gegebenenfalls Port | `https://svws.meine-schule.de` |
-| **Schema** | Datenbank-Mandant deiner Schule auf dem Server | `meineschule` |
+| **Schema** | Datenbank-Mandant deiner Schule auf dem Server. Eine Auswahlliste, siehe unten | `meineschule` |
 | **Benutzername** | Dein SVWS-Benutzername | |
 | **Passwort** | Dein SVWS-Passwort. Mit dem Auge-Symbol lässt es sich anzeigen | |
 
 Mit **Verbinden** meldest du dich an. Danach erscheint das Dashboard. Bei falschen Angaben erscheint die Meldung „Verbindung fehlgeschlagen. Bitte URL, Schema und Zugangsdaten prüfen.“
+
+### Schema auswählen
+
+Sobald du eine Server-URL eingetragen hast und der Server erreichbar ist, wird das Schema als **Auswahlliste** (mit Pfeil-Symbol) angeboten.
+
+- In der Liste stehen die Schemata des Servers. **Deaktivierte** Schemata fehlen.
+- Mit **Andere (manuell eingeben) …** am Ende der Liste blendest du ein Textfeld ein und tippst den Namen selbst.
+- Ist der Server nicht erreichbar oder liefert er keine Liste, erscheint nur das **Textfeld**. Du tippst das Schema wie gewohnt.
+- Das Programm merkt sich die **zuletzt erfolgreich verwendete Server-URL und das Schema** und trägt sie beim nächsten Start vor. Zugangsdaten werden nie gespeichert.
 
 > Dein Passwort wird **nur im Arbeitsspeicher** gehalten. Es wird weder im Browser noch in einer Datei gespeichert. Nach einem Neustart oder Neuladen musst du dich erneut anmelden.
 
